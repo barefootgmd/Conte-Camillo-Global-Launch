@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conte Camillo — Amazon UK Launch Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F8FAFC;color:#0F172A;font-size:14px;line-height:1.5;padding:1.5rem;min-height:100vh}
+h1,h2,h3{font-weight:500}
+
+.brand-bar{background:#0F172A;border-radius:12px;padding:.85rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.brand-name{font-size:14px;font-weight:600;color:#D9BC58;letter-spacing:.08em}
+.brand-sub{font-size:12px;color:#64748B;margin-top:2px}
+.brand-right{font-size:11px;color:#475569;text-align:right;line-height:1.6}
+
+.duncan-box{background:#0F172A;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.duncan-title{font-size:13px;font-weight:500;color:#D9BC58;margin-bottom:.35rem}
+.duncan-sub{font-size:12px;color:#94A3B8;line-height:1.5}
+.progress-bar-wrap{margin-top:.65rem;background:#1E293B;border-radius:4px;height:7px;overflow:hidden}
+.progress-bar-fill{height:7px;border-radius:4px;background:#22C55E;transition:width .4s}
+.progress-label{font-size:11px;color:#64748B;margin-top:5px}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.stat{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:.7rem .85rem}
+.stat-n{font-size:24px;font-weight:500}
+.stat-label{font-size:11px;color:#64748B;margin-top:2px}
+.red{color:#EF4444}.amber{color:#F59E0B}.green{color:#22C55E}.grey{color:#94A3B8}
+
+.legend{display:flex;gap:14px;margin-bottom:.85rem;flex-wrap:wrap;align-items:center}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#64748B}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-r{background:#EF4444}.dot-a{background:#F59E0B}.dot-g{background:#22C55E}.dot-n{background:#CBD5E1}
+.legend-hint{font-size:11px;color:#94A3B8;margin-left:4px}
+
+.filter-row{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:12px;color:#94A3B8}
+.f-btn{font-size:12px;padding:4px 12px;border-radius:20px;border:0.5px solid #CBD5E1;background:transparent;color:#64748B;cursor:pointer;transition:all .12s}
+.f-btn:hover{border-color:#94A3B8;color:#0F172A}
+.f-btn.active{background:#F1F5F9;border-color:#94A3B8;color:#0F172A;font-weight:500}
+
+.phase-section{margin-bottom:1.25rem}
+.phase-lbl{font-size:11px;font-weight:600;padding:3px 11px;border-radius:20px;display:inline-block;margin-bottom:.65rem;letter-spacing:.02em}
+.ph-P1{background:#EFF6FF;color:#1E3A5F}
+.ph-P2{background:#F0FDF4;color:#14532D}
+.ph-P3{background:#FFF7ED;color:#7C2D12}
+.ph-P4{background:#FAF5FF;color:#4C1D95}
+
+.dep-card{border:1px solid #E2E8F0;border-left-width:4px;border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff;transition:border-color .15s}
+.dep-header{display:grid;grid-template-columns:1fr auto;align-items:start;padding:.8rem 1rem;gap:10px;cursor:pointer}
+.dep-header:hover{background:#F8FAFC}
+.dep-left{display:flex;flex-direction:column;gap:5px}
+.dep-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dep-title{font-size:13px;font-weight:500;color:#0F172A}
+.owner-chip{font-size:11px;padding:2px 8px;border-radius:20px;color:#fff;white-space:nowrap;font-weight:500}
+.critical-badge{font-size:10px;padding:2px 7px;border-radius:20px;background:#FEE2E2;color:#991B1B;border:0.5px solid #FCA5A5;white-space:nowrap;font-weight:500}
+.dep-desc{font-size:12px;color:#64748B;line-height:1.5}
+.dep-meta{font-size:11px;color:#94A3B8}
+
+.rag-controls{display:flex;gap:5px;align-items:center;flex-shrink:0;padding-top:2px}
+.rag-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:all .12s;flex-shrink:0;outline:none}
+.rag-btn.r{background:#FEE2E2;border-color:#FCA5A5}
+.rag-btn.r.active{background:#EF4444;border-color:#DC2626}
+.rag-btn.a{background:#FEF9C3;border-color:#FDE68A}
+.rag-btn.a.active{background:#F59E0B;border-color:#D97706}
+.rag-btn.g{background:#DCFCE7;border-color:#86EFAC}
+.rag-btn.g.active{background:#22C55E;border-color:#16A34A}
+
+.dep-detail{border-top:1px solid #F1F5F9;padding:.85rem 1rem;background:#F8FAFC;display:none}
+.dep-detail.open{display:block}
+.detail-what{font-size:13px;color:#1E293B;line-height:1.6;margin-bottom:.5rem}
+.detail-blocker{font-size:12px;color:#991B1B;background:#FEE2E2;padding:.45rem .75rem;border-radius:6px;margin-top:.5rem;border-left:3px solid #EF4444}
+.detail-note{font-size:11px;color:#94A3B8;margin-top:.6rem;font-style:italic}
+
+.chevron{font-size:12px;color:#94A3B8;flex-shrink:0;transition:transform .2s;display:inline-block;padding-top:6px}
+.chevron.open{transform:rotate(180deg)}
+
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #E2E8F0;font-size:11px;color:#94A3B8;text-align:center}
+
+@media(max-width:600px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  body{padding:1rem}
+  .brand-bar{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div class="brand-bar">
+  <div>
+    <div class="brand-name">CONTE CAMILLO</div>
+    <div class="brand-sub">Amazon UK launch — dependency tracker</div>
+  </div>
+  <div class="brand-right">Soft launch: 22 June 2026<br>Hero SKU: 6×100ml variety pack · FBA</div>
+</div>
+
+<div class="duncan-box">
+  <div class="duncan-title">Duncan needs all of this to execute the Amazon strategy</div>
+  <div class="duncan-sub">Brand Registry · FBA margin confirmed · Photography (gifting frame) · Italian provenance copy · Gifting narrative aligned · Nic sign-off on listings · Paid campaigns · EU accounts verified · FBA stock dispatched · DTC shop QA'd</div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="main-progress" style="width:0%"></div></div>
+  <div class="progress-label" id="progress-label">0 of 22 dependencies green — 0% ready for Duncan</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-n red" id="s-r">0</div><div class="stat-label">Blocked</div></div>
+  <div class="stat"><div class="stat-n amber" id="s-a">0</div><div class="stat-label">In progress</div></div>
+  <div class="stat"><div class="stat-n green" id="s-g">0</div><div class="stat-label">Done</div></div>
+  <div class="stat"><div class="stat-n grey" id="s-n">22</div><div class="stat-label">Not started</div></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-r"></div>Blocked</div>
+  <div class="legend-item"><div class="dot dot-a"></div>In progress</div>
+  <div class="legend-item"><div class="dot dot-g"></div>Done</div>
+  <div class="legend-item"><div class="dot dot-n"></div>Not started</div>
+  <span class="legend-hint">Click a row to expand detail · Click circles to set status</span>
+</div>
+
+<div class="filter-row">
+  <span class="filter-label">Show:</span>
+  <button class="f-btn active" id="fall" onclick="setFilter('all')">All</button>
+  <button class="f-btn" id="fP1" onclick="setFilter('P1')">P1 Foundation</button>
+  <button class="f-btn" id="fP2" onclick="setFilter('P2')">P2 Pre-launch</button>
+  <button class="f-btn" id="fP3" onclick="setFilter('P3')">P3 Launch</button>
+  <button class="f-btn" id="fP4" onclick="setFilter('P4')">Post-launch</button>
+  <button class="f-btn" id="fblocked" onclick="setFilter('blocked')">Blocked only</button>
+</div>
+
+<div id="dep-list"></div>
+
+<footer>Conte Camillo · Amazon UK Launch Dashboard · Internal use only</footer>
+
+<script>
+const OWNERS = {
+  Nic:      "#0F172A",
+  Matt:     "#1D4ED8",
+  Emma:     "#9D174D",
+  Duncan:   "#065F46",
+  Michaela: "#7C2D12",
+  Kyle:     "#4C1D95",
+  "Jenn+Rob":"#92400E"
+};
+
+const PHASE_LABELS = {
+  P1:"Phase 1: Foundation  ·  22–25 May",
+  P2:"Phase 2: Pre-launch  ·  26 May – 21 Jun",
+  P3:"Phase 3: Launch  ·  22–28 Jun",
+  P4:"Phase 4: Post-launch  ·  Jul onwards"
+};
+
+const DEPS = [
+  {id:1,phase:"P1",owner:"Nic",critical:true,
+   title:"Amazon Brand Registry registered",
+   desc:"Hard prerequisite. No A+ content, no brand store, no Sponsored Brand ads without this. Amazon approval can take 2–4 weeks.",
+   what:"Nic to initiate Brand Registry application for Conte Camillo on Amazon Seller Central. Requires trademark or pending trademark. Must be live before any listing goes live on 22 Jun.",
+   blocker:"If not started this week there is a real risk this is not approved by 22 Jun.",
+   due:"By 25 May"},
+  {id:2,phase:"P1",owner:"Duncan",critical:true,
+   title:"FBA margin confirmed on 6×100ml variety pack",
+   desc:"FBA fee ~£4.50 plus 15% referral fee must be modelled at target RRP (£28–35) before pricing is locked.",
+   what:"Duncan to build a margin model: RRP options vs FBA fee vs referral fee vs COGS. Present to Nic for pricing sign-off.",
+   blocker:"",due:"By 25 May"},
+  {id:3,phase:"P1",owner:"Matt",critical:true,
+   title:"Photography brief updated — gifting frame is primary",
+   desc:"Per Duncan's competitor analysis, a gifting lifestyle shoot is the single highest-ROI pre-launch investment. Must lead the 15 Jun shoot.",
+   what:"Matt to update shot list so gifting lifestyle imagery leads. Amazon main image = pack shown as a gift. Interior packaging photographed explicitly. Brand card designed and photographed.",
+   blocker:"",due:"Before 15 Jun shoot"},
+  {id:4,phase:"P1",owner:"Emma",critical:false,
+   title:"Brand voice document drafted and shared with Duncan",
+   desc:"All Amazon listing copy and A+ content must be consistent with brand voice. Emma's messaging document feeds directly into Duncan's copy.",
+   what:"Emma to share brand voice doc with Duncan as soon as drafted. Duncan cannot write listing copy without tone of voice, key claims and origin story settled.",
+   blocker:"",due:"Wk of 26 May"},
+  {id:5,phase:"P1",owner:"Kyle",critical:true,
+   title:"Gifting strategy approved — Amazon listing must match",
+   desc:"Gifting dominates the premium RTD purchase occasion on Amazon. The listing copy, A+ content and photography must tell the same gifting story as Kyle's physical packs.",
+   what:"Kyle and Duncan to align on gifting narrative before listing copy is written. The 'Perfect For' section in A+ content must mirror the physical gifting pack positioning.",
+   blocker:"Blocked until Nic signs off gifting strategy",
+   due:"By 25 May"},
+  {id:6,phase:"P2",owner:"Matt",critical:true,
+   title:"Hero lifestyle photography delivered — gifting frame",
+   desc:"Main listing image: 6×100ml pack shown as a gift with tissue paper and premium setting. Most important single creative asset for Amazon performance.",
+   what:"Matt to deliver Amazon-spec imagery from 15 Jun shoot: main image (white bg), lifestyle gifting image, interior packaging, brand card. To Duncan by Wed 17 Jun.",
+   blocker:"",due:"Wed 17 Jun — hard"},
+  {id:7,phase:"P2",owner:"Matt",critical:false,
+   title:"Secondary product imagery delivered — 350ml Negroni",
+   desc:"The 350ml Negroni is an uncontested format on Amazon UK. Needs its own listing imagery: product on white, lifestyle context.",
+   what:"Captured on 15 Jun shoot. Delivered to Duncan by Wed 17 Jun alongside variety pack imagery.",
+   blocker:"",due:"Wed 17 Jun"},
+  {id:8,phase:"P2",owner:"Emma",critical:true,
+   title:"Italian provenance copy written for listings and A+ content",
+   desc:"The Negroni was invented in Florence in 1919. Conte Camillo is distilled in the Italian Alps. No other Amazon UK RTD brand can make this claim. It leads all listing copy.",
+   what:"Emma to write: listing title, bullet points, A+ content body copy, brand story card copy for inside the pack. All must lead with Italian provenance and bar quality. Negroni named in variety pack title.",
+   blocker:"",due:"Wk of 9 Jun"},
+  {id:9,phase:"P2",owner:"Kyle",critical:false,
+   title:"Brand card designed for inside the pack",
+   desc:"A brand card inside the variety pack explaining the Florentine origin of the Negroni and the Alpine distillery creates a social sharing moment and reinforces provenance post-purchase.",
+   what:"Kyle and Emma to brief copy. Matt to design. Must be ready for inclusion in FBA stock before dispatch on 12 Jun.",
+   blocker:"",due:"Wk of 9 Jun"},
+  {id:10,phase:"P2",owner:"Duncan",critical:true,
+   title:"Hero listing built: 6×100ml variety pack",
+   desc:"Title includes Negroni. Bullets lead with bar quality and Italian provenance. Gift Bag eligibility confirmed. A+ content attached. Sponsored Products structured.",
+   what:"Duncan to build complete listing using copy from Emma and imagery from Matt. Submit minimum 7 days before 22 Jun to allow for Amazon review and any rejection cycle.",
+   blocker:"Blocked until: Brand Registry live, Emma copy ready, Matt imagery delivered",
+   due:"By 15 Jun"},
+  {id:11,phase:"P2",owner:"Duncan",critical:true,
+   title:"Secondary listing built: 1×350ml Negroni",
+   desc:"Uncontested format on Amazon UK — first-mover advantage only holds if live on launch day.",
+   what:"Duncan to build listing using Emma copy and Matt imagery. Must go live on 22 Jun alongside variety pack.",
+   blocker:"Blocked until: Brand Registry live, Emma copy ready, Matt imagery delivered",
+   due:"By 15 Jun"},
+  {id:12,phase:"P2",owner:"Nic",critical:true,
+   title:"Listing copy and pricing signed off by Nic",
+   desc:"Final sign-off on all Amazon listing copy, pricing and A+ content before submission.",
+   what:"Duncan to share complete listing drafts with Nic for review. Allow 48 hours for feedback and iteration before Amazon submission.",
+   blocker:"",due:"By 13 Jun"},
+  {id:13,phase:"P2",owner:"Duncan",critical:false,
+   title:"Amazon Gift Bag eligibility confirmed",
+   desc:"A separate discovery surface for the variety pack at zero PPC cost.",
+   what:"Duncan to verify Gift Bag eligibility during listing build and flag any packaging or weight requirements.",
+   blocker:"",due:"Wk of 9 Jun"},
+  {id:14,phase:"P2",owner:"Michaela",critical:false,
+   title:"Amazon listing link in UK creator briefs",
+   desc:"Amazon reviews build faster when external traffic hits the listing. Creator posts on 22 Jun drive traffic to Amazon and accelerate review velocity.",
+   what:"Michaela to include Amazon listing link in UK creator briefs. Creators directed to purchase via Amazon where possible. 'Find it on Amazon' messaging in UK social from day one.",
+   blocker:"",due:"In creator brief by 9 Jun"},
+  {id:15,phase:"P2",owner:"Kyle",critical:false,
+   title:"Gifting packs include QR code to Amazon listing",
+   desc:"Press and creator gifting packs can drive Amazon reviews. A QR code pointing recipients to the Amazon listing converts gifting into review velocity.",
+   what:"Kyle to include a small insert card with QR code linking to Amazon listing and a gentle prompt to leave a review. Coordinate with Duncan on ASIN links once listings are live.",
+   blocker:"Blocked until listings are live (est. 15 Jun)",
+   due:"Before gifting sends"},
+  {id:16,phase:"P2",owner:"Duncan",critical:true,
+   title:"Sponsored Products campaigns built and pre-approved",
+   desc:"PPC campaigns must be built, reviewed and pre-approved before 22 Jun. No campaign setup on launch day.",
+   what:"Duncan to build Sponsored Products: exact match keywords (negroni, espresso martini, rtd cocktail gift, italian cocktail), competitor targeting on Whitebox and Edmunds ASINs, auto campaign to harvest new keywords.",
+   blocker:"",due:"Fri 20 Jun — hard"},
+  {id:17,phase:"P2",owner:"Duncan",critical:true,
+   title:"FBA stock dispatched to Amazon fulfilment centre",
+   desc:"Stock must arrive and be checked in before 22 Jun. Amazon inbound processing takes 3–7 days.",
+   what:"Duncan to coordinate stock quantities with Nic, create FBA shipment plan in Seller Central, arrange courier. Stock dispatched by 12 Jun at the latest.",
+   blocker:"Stock availability and final packaging confirmation required",
+   due:"Dispatched by 12 Jun"},
+  {id:18,phase:"P2",owner:"Duncan",critical:false,
+   title:"DTC shop fully QA'd and ready",
+   desc:"End-to-end test purchase completed. Checkout, confirmation email, post-purchase flow and mobile experience all tested.",
+   what:"Duncan to run a complete test purchase on the DTC shop and fix any issues. Confirm go-live process with hosting and payment provider.",
+   blocker:"",due:"By 20 Jun"},
+  {id:19,phase:"P2",owner:"Duncan",critical:true,
+   title:"EU ad accounts created and verified",
+   desc:"Platform verification for Meta and Google EU accounts can take multiple days. At risk by 22 Jun if not started immediately.",
+   what:"Duncan to create and verify EU ad accounts. Priority markets: DE, NL, FR. Confirm VAT and duty messaging requirements per country.",
+   blocker:"",due:"By 1 Jun — urgent"},
+  {id:20,phase:"P3",owner:"Matt",critical:true,
+   title:"All paid creative assets delivered to Duncan",
+   desc:"Every format, every market. Duncan needs 5 days minimum for upload, platform review and pre-approval.",
+   what:"Matt to deliver all paid creative to Duncan by Wed 17 Jun. If late, campaigns cannot be pre-approved before launch day.",
+   blocker:"",due:"Wed 17 Jun — hard"},
+  {id:21,phase:"P3",owner:"Jenn+Rob",critical:false,
+   title:"NJ/NY stockist list confirms Amazon UK as brand credibility",
+   desc:"US market is IRL-first. But Amazon UK launch is a credibility signal for US trade buyers — Jenn and Rob should mention it in trade conversations.",
+   what:"Jenn and Rob to share confirmed stockist list with Michaela. Brief them to reference Amazon UK launch with NJ/NY buyers as a sign of brand momentum.",
+   blocker:"",due:"By 15 Jun"},
+  {id:22,phase:"P4",owner:"Duncan",critical:false,
+   title:"Phase 2 SKU triggered: 4×100ml Negroni pack + Subscribe and Save",
+   desc:"Once variety pack reaches 15+ reviews, launch the Negroni 4-pack to target the confirmed loyalist cohort. Subscribe and Save to follow.",
+   what:"Duncan to monitor review count post-launch. At 15 reviews: build and submit 4×100ml Negroni listing, set up Subscribe and Save on 350ml and 4-pack.",
+   blocker:"Triggered by review count, not a date",
+   due:"Post-launch milestone"}
+];
+
+let filter = 'all';
+const rag = {};
+const open = {};
+DEPS.forEach(d => { rag[d.id] = 'n'; open[d.id] = false; });
+
+function saveState() {
+  try { localStorage.setItem('cc_rag', JSON.stringify(rag)); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('cc_rag');
+    if(s) { const p = JSON.parse(s); Object.keys(p).forEach(k => { if(rag[k]!==undefined) rag[k]=p[k]; }); }
+  } catch(e){}
+}
+
+function setRAG(id, val, e) {
+  e.stopPropagation();
+  rag[id] = rag[id] === val ? 'n' : val;
+  saveState();
+  renderAll();
+}
+
+function toggleDetail(id) {
+  open[id] = !open[id];
+  renderAll();
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('f'+f);
+  if(btn) btn.classList.add('active');
+  renderAll();
+}
+
+function renderAll() {
+  const counts = {r:0,a:0,g:0,n:0};
+  DEPS.forEach(d => counts[rag[d.id]]++);
+  document.getElementById('s-r').textContent = counts.r;
+  document.getElementById('s-a').textContent = counts.a;
+  document.getElementById('s-g').textContent = counts.g;
+  document.getElementById('s-n').textContent = counts.n;
+  const pct = Math.round((counts.g / DEPS.length) * 100);
+  document.getElementById('main-progress').style.width = pct + '%';
+  document.getElementById('progress-label').textContent =
+    counts.g + ' of ' + DEPS.length + ' dependencies green — ' + pct + '% ready for Duncan';
+
+  const list = document.getElementById('dep-list');
+  list.innerHTML = '';
+  const phases = ['P1','P2','P3','P4'];
+
+  phases.forEach(ph => {
+    let deps = DEPS.filter(d => d.phase === ph);
+    if(filter === 'blocked') deps = DEPS.filter(d => rag[d.id] === 'r');
+    else if(filter !== 'all') deps = deps.filter(d => d.phase === filter);
+    if(!deps.length) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'phase-section';
+    sec.innerHTML = '<span class="phase-lbl ph-'+ph+'">'+PHASE_LABELS[ph]+'</span>';
+
+    deps.forEach(d => {
+      const r = rag[d.id];
+      const bc = r==='r'?'#EF4444':r==='a'?'#F59E0B':r==='g'?'#22C55E':'#E2E8F0';
+      const card = document.createElement('div');
+      card.className = 'dep-card';
+      card.style.borderLeftColor = bc;
+      card.style.borderColor = r!=='n' ? bc : '#E2E8F0';
+
+      card.innerHTML =
+        '<div class="dep-header" onclick="toggleDetail('+d.id+')">'+
+          '<div class="dep-left">'+
+            '<div class="dep-top">'+
+              '<span class="dep-title">'+d.title+'</span>'+
+              '<span class="owner-chip" style="background:'+OWNERS[d.owner]+'">'+d.owner+'</span>'+
+              (d.critical?'<span class="critical-badge">critical path</span>':'')+
+            '</div>'+
+            '<div class="dep-desc">'+d.desc+'</div>'+
+            '<div class="dep-meta">Due: '+d.due+'</div>'+
+          '</div>'+
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">'+
+            '<span class="chevron'+(open[d.id]?' open':'')+'">▼</span>'+
+            '<div class="rag-controls" onclick="event.stopPropagation()">'+
+              '<button class="rag-btn r'+(r==='r'?' active':'')+'" title="Blocked" onclick="setRAG('+d.id+',\'r\',event)"></button>'+
+              '<button class="rag-btn a'+(r==='a'?' active':'')+'" title="In progress" onclick="setRAG('+d.id+',\'a\',event)"></button>'+
+              '<button class="rag-btn g'+(r==='g'?' active':'')+'" title="Done" onclick="setRAG('+d.id+',\'g\',event)"></button>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="dep-detail'+(open[d.id]?' open':'')+'" id="detail-'+d.id+'">'+
+          '<div class="detail-what">'+d.what+'</div>'+
+          (d.blocker?'<div class="detail-blocker"><strong>Blocker:</strong> '+d.blocker+'</div>':'')+
+          '<div class="detail-note">Red = blocked &nbsp;·&nbsp; Amber = in progress &nbsp;·&nbsp; Green = done. Status saves in your browser.</div>'+
+        '</div>';
+
+      sec.appendChild(card);
+    });
+    list.appendChild(sec);
+  });
+}
+
+loadState();
+renderAll();
+</script>
+</body>
+</html>
